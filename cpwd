@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# Prefer Wayland and fall back to X11 if the Wayland backend is not available.
+if [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v wl-copy >/dev/null 2>&1; then
+    printf '%s' "$PWD" | wl-copy
+elif [[ -n "${DISPLAY:-}" ]] && command -v xclip >/dev/null 2>&1; then
+    printf '%s' "$PWD" | xclip -selection clipboard
+else
+    if [[ -n "${WAYLAND_DISPLAY:-}" && -n "${DISPLAY:-}" ]]; then
+        printf '%s\n' 'cpwd: install wl-clipboard (wl-copy) or xclip.' >&2
+    elif [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+        printf '%s\n' 'cpwd: install wl-clipboard to use the Wayland clipboard.' >&2
+    elif [[ -n "${DISPLAY:-}" ]]; then
+        printf '%s\n' 'cpwd: install xclip to use the X11 clipboard.' >&2
+    else
+        printf '%s\n' 'cpwd: no graphical display detected. Run cpwd in a Wayland or X11 session.' >&2
+    fi
+    exit 1
+fi
